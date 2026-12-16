@@ -1,0 +1,14 @@
+# Track only the application and its documentation.
+*
+!/.gitignore
+!/README.md
+!/LICENSE
+!/requirements.txt
+!/start_windows.bat
+!/main.py
+!/static/
+!/static/*.html
+!/static/*.js
+!/static/*.css
+!/studypilot/
+!/studypilot/*.py

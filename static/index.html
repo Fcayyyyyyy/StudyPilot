@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StudyPilot</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='34 14 92 70'%3E%3Cpath d='M52 24L64 74L80 28L96 74L108 24' fill='none' stroke='%23111827' stroke-width='9.5' stroke-linejoin='miter' stroke-miterlimit='3'/%3E%3Cline x1='42' y1='38' x2='118' y2='38' stroke='%23111827' stroke-width='10'/%3E%3Cline x1='47' y1='54' x2='113' y2='54' stroke='%23111827' stroke-width='7.2'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
+  <link rel="stylesheet" href="/styles.css?v=20261216sp1" />
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+</head>
+<body>
+  <div id="app-layout" class="layout">
+    <!-- Borderless Left Rail: Brand Logo (top-left) + Theme & Settings Icons (bottom-left) -->
+    <aside class="sidebar">
+      <div class="sidebar-brand-block">
+        <div class="brand" onclick="app.goLobby()">
+          <svg class="brand-logo-svg" viewBox="38 18 84 62" aria-hidden="true">
+            <path d="M 52 24 L 64 74 L 80 28 L 96 74 L 108 24" fill="none" stroke="currentColor" stroke-width="9.5" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="3" />
+            <line x1="42" y1="38" x2="118" y2="38" stroke="currentColor" stroke-width="10" stroke-linecap="butt" />
+            <line x1="47" y1="54" x2="113" y2="54" stroke="currentColor" stroke-width="7.2" stroke-linecap="butt" />
+          </svg>
+          <span class="brand-main">StudyPilot</span>
+          <span class="brand-sub">LLM Workstation</span>
+        </div>
+      </div>
+
+      <div class="sidebar-bottom-dock">
+        <div class="study-theme-dock sidebar-theme-dock" data-theme-switcher>
+          <div class="study-theme-menu">
+            <button type="button" class="study-theme-menu-item" data-theme-opt="light" title="白天" aria-label="白天" onclick="app.setTheme('light')">
+              <svg class="theme-svg" viewBox="0 0 24 24" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"></circle><line x1="12" y1="2" x2="12" y2="4.5"></line><line x1="12" y1="19.5" x2="12" y2="22"></line><line x1="4.93" y1="4.93" x2="6.7" y2="6.7"></line><line x1="17.3" y1="17.3" x2="19.07" y2="19.07"></line><line x1="2" y1="12" x2="4.5" y2="12"></line><line x1="19.5" y1="12" x2="22" y2="12"></line><line x1="4.93" y1="19.07" x2="6.7" y2="17.3"></line><line x1="17.3" y1="6.7" x2="19.07" y2="4.93"></line></svg>
+            </button>
+            <button type="button" class="study-theme-menu-item" data-theme-opt="dark" title="黑夜" aria-label="黑夜" onclick="app.setTheme('dark')">
+              <svg class="theme-svg" viewBox="0 0 24 24" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+            </button>
+            <button type="button" class="study-theme-menu-item" data-theme-opt="paper" title="纸质书" aria-label="纸质书" onclick="app.setTheme('paper')">
+              <svg class="theme-svg" viewBox="0 0 24 24" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4.5A2.5 2.5 0 0 1 4.5 2H11v18.5H4.5A2.5 2.5 0 0 1 2 18V4.5z"></path><path d="M22 4.5A2.5 2.5 0 0 0 19.5 2H13v18.5h6.5a2.5 2.5 0 0 0 2.5-2.5V4.5z"></path></svg>
+            </button>
+            <button type="button" class="study-theme-menu-item" data-theme-opt="system" title="跟随系统" aria-label="跟随系统" onclick="app.setTheme('system')">
+              <svg class="theme-svg" viewBox="0 0 24 24" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"></rect><line x1="8" y1="21" x2="16" y2="21"></line><line x1="12" y1="17" x2="12" y2="21"></line></svg>
+            </button>
+          </div>
+          <button type="button" class="study-theme-trigger" title="切换主题" aria-label="切换主题">
+            <span data-theme-trigger-icon style="display:inline-flex;align-items:center;"></span>
+          </button>
+        </div>
+
+        <button type="button" class="study-theme-trigger" title="设置" aria-label="设置" onclick="app.openApiConfigModal()">
+          <svg class="theme-svg" viewBox="0 0 24 24" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="workspace">
+      <!-- ==================== VIEW 1: LOBBY ==================== -->
+      <section id="view-lobby">
+        <div class="lobby-frame-toolbar">
+          <div id="sidebar-semester" class="lobby-semester-heading"></div>
+          <div class="lobby-layout-switcher" role="group" aria-label="卡片排版方式">
+            <button type="button" class="layout-mode-btn active" data-layout-mode="rect" title="长方形排版" onclick="app.setLobbyLayout('rect')">长方形</button>
+            <button type="button" class="layout-mode-btn" data-layout-mode="square" title="正方形排版" onclick="app.setLobbyLayout('square')">正方形</button>
+            <button type="button" class="layout-mode-btn" data-layout-mode="row" title="长横框排版" onclick="app.setLobbyLayout('row')">长横框</button>
+          </div>
+        </div>
+        <div class="lobby-dashed-frame">
+          <div id="courses-grid" class="card-grid layout-rect"></div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 2: COURSE STUDIO ==================== -->
+      <section id="view-course" class="hidden">
+        <div class="top-breadcrumb">
+          <button class="text-link" onclick="app.goLobby()">我的工作站</button>
+          <span class="sep">/</span>
+          <span id="crumb-course-name" class="current"></span>
+        </div>
+
+        <div class="course-title-bar">
+          <h1 id="course-main-heading" class="course-heading"></h1>
+        </div>
+
+        <!-- Navigation Order:
+             1. 课程信息 | 2. 课堂工作室 | 3. 作业工作室 | 4. 备考工作室 | 5. 资料知识库 -->
+        <div class="module-tabs">
+          <button class="module-tab" data-tab="info" onclick="app.switchTab('info')">课程信息</button>
+          <button class="module-tab" data-tab="classroom" onclick="app.switchTab('classroom')">课堂工作室</button>
+          <button class="module-tab" data-tab="assignments" onclick="app.switchTab('assignments')">作业工作室</button>
+          <button class="module-tab" data-tab="exam" onclick="app.switchTab('exam')">备考工作室</button>
+          <button class="module-tab" data-tab="knowledge" onclick="app.switchTab('knowledge')">资料知识库</button>
+        </div>
+
+        <!-- Tab 1: 课程信息 (Strictly matching Image 4 two-column 5-block wireframe) -->
+        <div id="panel-info" class="module-panel hidden">
+          <div id="course-info-content" class="info-two-col"></div>
+        </div>
+
+        <!-- Tab 2: 课堂工作室 -->
+        <div id="panel-classroom" class="module-panel hidden">
+          <div id="classroom-studio-container"></div>
+        </div>
+
+        <!-- Tab 3: 作业工作室 (Underlying implementation preserved; hidden behind WIP placeholder) -->
+        <div id="panel-assignments" class="module-panel hidden">
+          <div class="wip-placeholder-card">
+            <div class="wip-placeholder-title">作业工作室</div>
+            <div class="wip-placeholder-desc">正在开发中，敬请期待</div>
+          </div>
+          <div class="hidden" aria-hidden="true">
+            <div id="assignment-lobby">
+              <div id="assignment-stack" class="assignment-stack"></div>
+            </div>
+            <div id="assignment-detail" class="hidden"></div>
+          </div>
+        </div>
+
+        <!-- Tab 4: 备考工作室 -->
+        <div id="panel-exam" class="module-panel hidden">
+          <div id="exam-studio-container"></div>
+        </div>
+
+        <!-- Tab 5: 资料知识库 (Strictly matching Image 2 left Textbook Cover + right PPT bars) -->
+        <div id="panel-knowledge" class="module-panel hidden">
+          <!-- Hidden direct file inputs for one-step Textbook & PPT uploads -->
+          <input type="file" id="direct-textbook-input" accept=".pdf,.doc,.docx,.txt,.md" class="hidden" onchange="app.onDirectTextbookSelected(event)" />
+          <input type="file" id="direct-ppt-input" multiple accept=".pdf,.ppt,.pptx,.doc,.docx,.txt,.md,.ipynb" class="hidden" onchange="app.onDirectPptSelected(event)" />
+
+          <div class="kb-split-layout">
+            <!-- Left Column: 教材 -->
+            <div class="kb-left-col">
+              <div class="kb-col-header">
+                <h2 class="kb-col-title">教材</h2>
+              </div>
+              <div id="kb-textbook-area"></div>
+            </div>
+
+            <!-- Right Column: PPT Horizontal Bars -->
+            <div class="kb-right-col">
+              <div class="kb-col-header kb-ppt-header-row">
+                <div class="kb-ppt-title-group">
+                  <h2 class="kb-col-title">PPT</h2>
+                  <select id="kb-ppt-sort-select" class="kb-ppt-sort-select" title="PPT 排序方式" onchange="app.setPptSortMode(this.value)">
+                    <option value="natural">智能编号排序</option>
+                    <option value="name_asc">按名称 A → Z</option>
+                    <option value="name_desc">按名称 Z → A</option>
+                    <option value="newest">最新上传优先</option>
+                    <option value="oldest">最早上传优先</option>
+                  </select>
+                </div>
+                <div id="kb-ppt-header-actions" class="kb-ppt-header-actions"></div>
+              </div>
+              <div id="kb-ppt-list" class="ppt-bars-stack"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ==================== MODAL: CREATE COURSE ==================== -->
+  <div id="modal-create-course" class="modal-mask hidden">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3>创建课程工作室</h3>
+        <button class="close-btn" onclick="app.closeModal('modal-create-course')">&times;</button>
+      </div>
+
+      <div class="seg-tabs">
+        <button id="seg-syllabus" class="seg-btn active" onclick="app.setCreateMode('syllabus')">上传 Syllabus 创建</button>
+        <button id="seg-manual" class="seg-btn" onclick="app.setCreateMode('manual')">手动创建</button>
+      </div>
+
+      <!-- Mode A: Upload Syllabus -->
+      <div id="form-syllabus" class="modal-content">
+        <div class="drop-area" data-drop-target="syllabus" onclick="document.getElementById('file-syllabus').click()">
+          <input type="file" id="file-syllabus" accept=".pdf,.docx,.txt,.md" class="hidden" onchange="app.onSyllabusSelected(event)" />
+          <div id="label-syllabus" class="drop-title">点击或拖入课程 Syllabus 文件</div>
+          <div class="drop-hint">支持 PDF / DOCX / TXT / MD，自动识别课程信息</div>
+        </div>
+        <div class="gdrive-inline-row">
+          <button type="button" class="gdrive-trigger-btn" onclick="app.openGDriveImport('syllabus')">从 Google Drive 导入</button>
+        </div>
+        <div class="modal-actions">
+          <button class="btn-secondary" onclick="app.closeModal('modal-create-course')">取消</button>
+          <button id="btn-create-syllabus" class="btn-primary" onclick="app.submitSyllabusCourse()">创建课程</button>
+        </div>
+      </div>
+
+      <!-- Mode B: Manual -->
+      <div id="form-manual" class="modal-content hidden">
+        <div class="field">
+          <label>课程名称</label>
+          <input type="text" id="input-course-name" class="text-input" placeholder="输入课程名称" />
+        </div>
+        <div class="modal-actions">
+          <button class="btn-secondary" onclick="app.closeModal('modal-create-course')">取消</button>
+          <button id="btn-create-manual" class="btn-primary" onclick="app.submitManualCourse()">创建课程</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: ADD ASSIGNMENT ==================== -->
+  <div id="modal-create-assignment" class="modal-mask hidden">
+    <div class="modal-box modal-wide">
+      <div class="modal-head">
+        <h3>添加作业</h3>
+        <button class="close-btn" onclick="app.closeModal('modal-create-assignment')">&times;</button>
+      </div>
+      <div class="modal-content">
+        <div class="two-col-uploads">
+          <div>
+            <div class="field-label">1. 作业界面截图（识别 DDL 与相关信息）</div>
+            <div class="drop-area drop-compact" data-drop-target="asgn_shot" onclick="document.getElementById('file-asgn-shot').click()">
+              <input type="file" id="file-asgn-shot" accept="image/*" class="hidden" onchange="app.onShotSelected(event)" />
+              <div id="shot-preview-box">
+                <div class="drop-title">点击、拖入或 Ctrl+V 粘贴截图</div>
+                <div class="drop-hint">支持 PNG / JPG / WEBP</div>
+              </div>
+            </div>
+            <div class="gdrive-inline-row">
+              <button type="button" class="gdrive-trigger-btn" onclick="app.openGDriveImport('asgn_shot')">从 Google Drive 导入</button>
+            </div>
+          </div>
+
+          <div>
+            <div class="field-label">2. 作业相关要求文件</div>
+            <div class="drop-area drop-compact" data-drop-target="asgn_docs" onclick="document.getElementById('file-asgn-docs').click()">
+              <input type="file" id="file-asgn-docs" multiple accept=".pdf,.docx,.txt,.md,.ipynb,.py" class="hidden" onchange="app.onAsgnDocsSelected(event)" />
+              <div id="label-asgn-docs" class="drop-title">点击或拖入作业要求文件</div>
+              <div class="drop-hint">支持 PDF / DOCX / TXT / MD</div>
+            </div>
+            <div class="gdrive-inline-row">
+              <button type="button" class="gdrive-trigger-btn" onclick="app.openGDriveImport('asgn_docs')">从 Google Drive 导入</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-actions">
+          <button class="btn-secondary" onclick="app.closeModal('modal-create-assignment')">取消</button>
+          <button id="btn-create-asgn" class="btn-primary" onclick="app.submitAssignment()">创建作业</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: CREATE EXAM ==================== -->
+  <div id="modal-create-exam" class="modal-mask hidden">
+    <div class="modal-box modal-wide">
+      <div class="modal-head">
+        <h3>创建考试</h3>
+        <button class="close-btn" onclick="app.closeModal('modal-create-exam')">&times;</button>
+      </div>
+
+      <div class="seg-tabs">
+        <button id="seg-create-exam-announcement" class="seg-btn active" onclick="app.setExamCreateMode('announcement')">粘贴发布信息</button>
+        <button id="seg-create-exam-name" class="seg-btn" onclick="app.setExamCreateMode('manual_name')">填写考试名称</button>
+      </div>
+
+      <div id="form-create-exam-name" class="modal-content">
+        <div class="field">
+          <label>考试名称</label>
+          <input type="text" id="input-new-exam-name" class="text-input" placeholder="例如 Exam 1、Quiz 1、Midterm" />
+        </div>
+        <div class="modal-actions">
+          <button class="btn-secondary" onclick="app.closeModal('modal-create-exam')">取消</button>
+          <button id="btn-create-exam-name" class="btn-primary" onclick="app.submitCreateExam()">创建考试</button>
+        </div>
+      </div>
+
+      <div id="form-create-exam-announcement" class="modal-content hidden">
+        <div class="field">
+          <label>考试名称（选填）</label>
+          <input type="text" id="input-announcement-exam-name" class="text-input" placeholder="可留空，系统会从发布信息中识别 Exam / Quiz 名称" />
+        </div>
+        <div class="field">
+          <label>考试相关发布信息</label>
+          <textarea id="input-exam-announcement" class="text-input" rows="8" placeholder="复制老师发布的考试通知、考试范围、时间地点和考试形式等信息"></textarea>
+        </div>
+        <div class="modal-actions">
+          <button class="btn-secondary" onclick="app.closeModal('modal-create-exam')">取消</button>
+          <button id="btn-create-exam-announcement" class="btn-primary" onclick="app.submitCreateExam()">解析并创建</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: EXAM SCOPE (Two Modes) ==================== -->
+  <div id="modal-exam-scope" class="modal-mask hidden">
+    <div class="modal-box modal-wide">
+      <div class="modal-head">
+        <h3 id="exam-modal-title">添加考试范围</h3>
+        <button class="close-btn" onclick="app.closeModal('modal-exam-scope')">&times;</button>
+      </div>
+
+      <div class="seg-tabs">
+        <button id="seg-exam-custom" class="seg-btn active" onclick="app.setExamMode('custom_text')">发布信息解析</button>
+        <button id="seg-exam-ppt" class="seg-btn" onclick="app.setExamMode('select_ppt')">自定义考试范围材料</button>
+      </div>
+
+      <!-- Mode 1: Custom Text Semantic Analysis -->
+      <div id="form-exam-custom" class="modal-content">
+        <div class="field">
+          <label>考试范围与考试信息描述</label>
+          <textarea
+            id="input-exam-custom"
+            class="text-input"
+            rows="5"
+            placeholder="输入考试考查内容描述，可一并写入考试时间、考试地点和考试形式，系统将自动进行语义分析并匹配资料库内容"
+          ></textarea>
+        </div>
+        <div class="modal-actions">
+          <button class="btn-secondary" onclick="app.closeModal('modal-exam-scope')">取消</button>
+          <button id="btn-submit-exam-custom" class="btn-primary" onclick="app.submitExamScope()">分析并保存</button>
+        </div>
+      </div>
+
+      <!-- Mode 2: Custom Exam Scope Materials (Collapsible 课本章节 + 知识库材料 + 选填考试信息) -->
+      <div id="form-exam-ppt" class="modal-content hidden">
+        <details id="exam-chapters-dropdown" class="optional-dropdown" style="margin-top:0;" open>
+          <summary>课本章节</summary>
+          <div class="optional-dropdown-body" style="padding:10px;">
+            <div id="exam-chapter-checklist" class="ppt-checklist-box" style="border:none;background:transparent;padding:0;"></div>
+          </div>
+        </details>
+
+        <details id="exam-materials-dropdown" class="optional-dropdown" open>
+          <summary>知识库材料</summary>
+          <div class="optional-dropdown-body" style="padding:10px;">
+            <div id="exam-ppt-checklist" class="ppt-checklist-box" style="border:none;background:transparent;padding:0;"></div>
+          </div>
+        </details>
+
+        <details id="exam-optional-dropdown" class="optional-dropdown">
+          <summary>选填：考试时间、考试地点与考试形式</summary>
+          <div class="optional-dropdown-body">
+            <div class="field">
+              <label>考试时间</label>
+              <input type="text" id="input-exam-time" list="datalist-exam-time" class="text-input" placeholder="选择或输入考试时间" />
+              <datalist id="datalist-exam-time"></datalist>
+            </div>
+            <div class="field">
+              <label>考试地点</label>
+              <input type="text" id="input-exam-location" list="datalist-exam-location" class="text-input" placeholder="选择或输入考试地点" />
+              <datalist id="datalist-exam-location"></datalist>
+            </div>
+            <div class="field" style="margin-bottom:0;">
+              <label>考试形式</label>
+              <select id="select-exam-format" class="text-input">
+                <option value="">未选择（选填）</option>
+                <option value="闭卷笔试">闭卷笔试</option>
+                <option value="开卷笔试">开卷笔试</option>
+                <option value="半开卷（允许携带笔记页）">半开卷（允许携带笔记页）</option>
+                <option value="上机考试">上机考试</option>
+                <option value="线上测试 (Lockdown Browser)">线上测试 (Lockdown Browser)</option>
+                <option value="口试">口试</option>
+              </select>
+            </div>
+          </div>
+        </details>
+
+        <div class="modal-actions">
+          <button class="btn-secondary" onclick="app.closeModal('modal-exam-scope')">取消</button>
+          <button id="btn-submit-exam-ppt" class="btn-primary" onclick="app.submitExamScope()">分析并保存</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: SETTINGS (API CONFIG) ==================== -->
+  <div id="modal-api-config" class="modal-mask hidden">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3>设置</h3>
+        <button class="close-btn" onclick="app.closeModal('modal-api-config')">&times;</button>
+      </div>
+      <div class="modal-content">
+        <div class="settings-section-title">界面语言</div>
+        <div class="field">
+          <label>界面显示语言</label>
+          <div class="lobby-layout-switcher" role="group" aria-label="Interface Language" style="width:fit-content;">
+            <button type="button" class="layout-mode-btn" data-ui-lang="en" data-no-i18n onclick="app.setUiLang('en')">English</button>
+            <button type="button" class="layout-mode-btn" data-ui-lang="zh" data-no-i18n onclick="app.setUiLang('zh')">中文</button>
+          </div>
+        </div>
+        <div class="settings-section-title" style="margin-top:14px;">API 配置</div>
+        <div class="field">
+          <label>API Base URL（兼容 OpenAI / DeepSeek 接口格式）</label>
+          <input type="text" id="input-api-base-url" class="text-input" placeholder="https://api.deepseek.com" />
+        </div>
+        <div class="field">
+          <label>API Key <span id="api-key-status" style="font-weight:400;color:var(--text-muted);"></span></label>
+          <input type="password" id="input-api-key" class="text-input" placeholder="输入新的 API Key（留空则保持当前已配置密钥）" />
+        </div>
+        <div class="field">
+          <label>模型名称 (Model)</label>
+          <input type="text" id="input-api-model" class="text-input" placeholder="deepseek-chat" />
+        </div>
+        <div id="api-test-result" style="font-size:13px;margin-top:6px;min-height:20px;"></div>
+        <div class="modal-actions">
+          <button id="btn-test-api" class="btn-secondary" onclick="app.testApiConnection()">测试连接</button>
+          <button id="btn-save-api" class="btn-primary" onclick="app.saveApiConfig()">保存配置</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: LINK KB TO ASSIGNMENT ==================== -->
+  <div id="modal-asgn-kb" class="modal-mask hidden">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3>选择关联的课程知识库资料</h3>
+        <button class="close-btn" onclick="app.closeModal('modal-asgn-kb')">&times;</button>
+      </div>
+      <div class="modal-content">
+        <div id="asgn-kb-checklist" class="ppt-checklist-box"></div>
+        <div class="modal-actions">
+          <button class="btn-secondary" onclick="app.closeModal('modal-asgn-kb')">取消</button>
+          <button type="button" class="btn-primary" onclick="app.saveAsgnKbLinks()">保存</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: ADD CUSTOM STUDY UNIT ==================== -->
+  <div id="modal-add-study-unit" class="modal-mask hidden">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3>自定义学习单元</h3>
+        <button class="close-btn" onclick="app.closeModal('modal-add-study-unit')">&times;</button>
+      </div>
+      <div class="modal-content">
+        <div class="field">
+          <label>单元名称</label>
+          <input id="input-custom-unit-title" type="text" class="text-input" placeholder="例如：图论专题复习 / 04-Shortest-Path" />
+        </div>
+        <div class="field">
+          <label>选择关联文件（PPT / 教材 / 资料）</label>
+          <div id="custom-unit-file-checklist" class="ppt-checklist-box"></div>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-secondary" onclick="app.closeModal('modal-add-study-unit')">取消</button>
+          <button id="btn-submit-custom-unit" type="button" class="btn-primary" onclick="app.submitCustomStudyUnit()">添加</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: CREATE QUIZ ==================== -->
+  <div id="modal-create-quiz" class="modal-mask hidden">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3>添加试题</h3>
+        <button class="close-btn" onclick="app.closeModal('modal-create-quiz')">&times;</button>
+      </div>
+      <div class="modal-content">
+        <div class="field">
+          <label>类型</label>
+          <select id="select-quiz-difficulty" class="text-input">
+            <option value="经典基础题">经典基础题</option>
+            <option value="适中拔高题">适中拔高题</option>
+            <option value="地狱爆难题">地狱爆难题</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>语言</label>
+          <select id="select-quiz-language" class="text-input">
+            <option value="英语">英语</option>
+            <option value="中文">中文</option>
+            <option value="中英双译">中英双译</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>题型</label>
+          <div class="quiz-type-grid">
+            <div class="quiz-type-col">
+              <label class="quiz-type-check">
+                <input id="chk-quiz-choice" type="checkbox" checked onchange="app.toggleQuizTypeCount('choice')" />
+                <span>选择题</span>
+              </label>
+              <div id="wrap-quiz-choice" class="quiz-type-count-wrap">
+                <select id="sel-quiz-choice-mode" class="text-input quiz-type-select" title="选择题作答形式">
+                  <option value="single" selected>单选</option>
+                  <option value="multi">多选</option>
+                  <option value="mixed">混合（单选+多选）</option>
+                </select>
+                <select id="sel-quiz-choice" class="text-input quiz-type-select" onchange="app.onQuizTypeCountSelect('choice')">
+                  <option value="custom">自定义</option>
+                  <option value="5" selected>5 题</option>
+                  <option value="10">10 题</option>
+                  <option value="15">15 题</option>
+                  <option value="20">20 题</option>
+                  <option value="25">25 题</option>
+                  <option value="30">30 题</option>
+                  <option value="35">35 题</option>
+                  <option value="40">40 题</option>
+                  <option value="45">45 题</option>
+                  <option value="50">50 题</option>
+                </select>
+                <input
+                  id="custom-quiz-choice"
+                  type="text"
+                  inputmode="numeric"
+                  value="5"
+                  class="text-input quiz-type-custom hidden"
+                  placeholder="5-50 整数"
+                  oninput="app.sanitizeQuizCountInput(this, false)"
+                  onblur="app.sanitizeQuizCountInput(this, true)"
+                />
+              </div>
+            </div>
+
+            <div class="quiz-type-col">
+              <label class="quiz-type-check">
+                <input id="chk-quiz-fill" type="checkbox" onchange="app.toggleQuizTypeCount('fill')" />
+                <span>填空题</span>
+              </label>
+              <div id="wrap-quiz-fill" class="quiz-type-count-wrap hidden">
+                <select id="sel-quiz-fill" class="text-input quiz-type-select" onchange="app.onQuizTypeCountSelect('fill')">
+                  <option value="custom">自定义</option>
+                  <option value="5" selected>5 题</option>
+                  <option value="10">10 题</option>
+                  <option value="15">15 题</option>
+                  <option value="20">20 题</option>
+                  <option value="25">25 题</option>
+                  <option value="30">30 题</option>
+                  <option value="35">35 题</option>
+                  <option value="40">40 题</option>
+                  <option value="45">45 题</option>
+                  <option value="50">50 题</option>
+                </select>
+                <input
+                  id="custom-quiz-fill"
+                  type="text"
+                  inputmode="numeric"
+                  value="5"
+                  class="text-input quiz-type-custom hidden"
+                  placeholder="5-50 整数"
+                  oninput="app.sanitizeQuizCountInput(this, false)"
+                  onblur="app.sanitizeQuizCountInput(this, true)"
+                />
+              </div>
+            </div>
+
+            <div class="quiz-type-col">
+              <label class="quiz-type-check">
+                <input id="chk-quiz-true_false" type="checkbox" onchange="app.toggleQuizTypeCount('true_false')" />
+                <span>判断题</span>
+              </label>
+              <div id="wrap-quiz-true_false" class="quiz-type-count-wrap hidden">
+                <select id="sel-quiz-true_false" class="text-input quiz-type-select" onchange="app.onQuizTypeCountSelect('true_false')">
+                  <option value="custom">自定义</option>
+                  <option value="5" selected>5 题</option>
+                  <option value="10">10 题</option>
+                  <option value="15">15 题</option>
+                  <option value="20">20 题</option>
+                  <option value="25">25 题</option>
+                  <option value="30">30 题</option>
+                  <option value="35">35 题</option>
+                  <option value="40">40 题</option>
+                  <option value="45">45 题</option>
+                  <option value="50">50 题</option>
+                </select>
+                <input
+                  id="custom-quiz-true_false"
+                  type="text"
+                  inputmode="numeric"
+                  value="5"
+                  class="text-input quiz-type-custom hidden"
+                  placeholder="5-50 整数"
+                  oninput="app.sanitizeQuizCountInput(this, false)"
+                  onblur="app.sanitizeQuizCountInput(this, true)"
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-actions modal-actions-split">
+          <div class="quiz-preset-wrap" onmouseenter="app.renderQuizPresetMenu()">
+            <button id="btn-quiz-preset-toggle" type="button" class="btn-secondary btn-sm">题型记忆 ▾</button>
+            <div id="quiz-preset-menu" class="quiz-preset-menu"></div>
+          </div>
+          <div style="display:flex;gap:10px;">
+            <button type="button" class="btn-secondary" onclick="app.closeModal('modal-create-quiz')">取消</button>
+            <button id="btn-submit-create-quiz" type="button" class="btn-primary" onclick="app.submitCreateQuiz()">生成试题</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: TEXT / IMAGE VIEWER ==================== -->
+  <div id="modal-viewer" class="modal-mask hidden">
+    <div class="modal-box modal-wide">
+      <div class="modal-head">
+        <h3 id="viewer-title">查看</h3>
+        <button class="close-btn" onclick="app.closeModal('modal-viewer')">&times;</button>
+      </div>
+      <div id="viewer-body" class="modal-content viewer-body"></div>
+    </div>
+  </div>
+
+  <!-- Floating Selection Popover: 自动解析 | 定向提问 | 高亮(蓝绿红) | 下划线(蓝绿红) -->
+  <div id="selection-ask-popover" class="selection-ask-popover hidden" onmousedown="event.preventDefault()">
+    <button id="sel-pop-auto-btn" type="button" class="selection-pop-btn" onclick="app.startSelectionThread('auto_explain')">自动解析</button>
+    <span id="sel-pop-auto-sep" class="selection-pop-sep"></span>
+    <button id="sel-pop-ask-btn" type="button" class="selection-pop-btn" onclick="app.startSelectionThread('custom_ask')">定向提问</button>
+    <span id="sel-pop-ask-sep" class="selection-pop-sep"></span>
+    <div class="selection-color-group">
+      <button type="button" class="selection-pop-btn" onclick="app.addSelectionAnnotation('highlight', 'blue')">高亮</button>
+      <button type="button" class="pop-color-dot dot-blue" title="蓝色高亮" onclick="app.addSelectionAnnotation('highlight', 'blue')"></button>
+      <button type="button" class="pop-color-dot dot-green" title="绿色高亮" onclick="app.addSelectionAnnotation('highlight', 'green')"></button>
+      <button type="button" class="pop-color-dot dot-red" title="红色高亮" onclick="app.addSelectionAnnotation('highlight', 'red')"></button>
+    </div>
+    <span class="selection-pop-sep"></span>
+    <div class="selection-color-group">
+      <button type="button" class="selection-pop-btn" onclick="app.addSelectionAnnotation('underline', 'blue')">下划线</button>
+      <button type="button" class="pop-color-dot dot-blue" title="蓝色下划线" onclick="app.addSelectionAnnotation('underline', 'blue')"></button>
+      <button type="button" class="pop-color-dot dot-green" title="绿色下划线" onclick="app.addSelectionAnnotation('underline', 'green')"></button>
+      <button type="button" class="pop-color-dot dot-red" title="红色下划线" onclick="app.addSelectionAnnotation('underline', 'red')"></button>
+    </div>
+  </div>
+
+  <!-- Click Action Popover for Existing Marks -->
+  <div id="mark-action-popover" class="selection-ask-popover hidden" onmousedown="event.preventDefault()">
+    <button id="mark-pop-branch-btn" type="button" class="selection-pop-btn" onclick="app.openClickedMarkBranch()">进入历史分支</button>
+    <span id="mark-pop-branch-sep" class="selection-pop-sep"></span>
+    <button id="mark-pop-auto-btn" type="button" class="selection-pop-btn" onclick="app.launchBranchFromClickedMark('auto_explain')">自动解析</button>
+    <span id="mark-pop-auto-sep" class="selection-pop-sep"></span>
+    <button id="mark-pop-ask-btn" type="button" class="selection-pop-btn" onclick="app.launchBranchFromClickedMark('custom_ask')">定向提问</button>
+    <span id="mark-pop-ask-sep" class="selection-pop-sep"></span>
+    <div id="mark-pop-hl-group" class="selection-color-group">
+      <button type="button" class="selection-pop-btn" onclick="app.restyleClickedMark('highlight', 'blue')">高亮</button>
+      <button type="button" class="pop-color-dot dot-blue" title="蓝色高亮" onclick="app.restyleClickedMark('highlight', 'blue')"></button>
+      <button type="button" class="pop-color-dot dot-green" title="绿色高亮" onclick="app.restyleClickedMark('highlight', 'green')"></button>
+      <button type="button" class="pop-color-dot dot-red" title="红色高亮" onclick="app.restyleClickedMark('highlight', 'red')"></button>
+    </div>
+    <span id="mark-pop-hl-sep" class="selection-pop-sep"></span>
+    <div id="mark-pop-ul-group" class="selection-color-group">
+      <button type="button" class="selection-pop-btn" onclick="app.restyleClickedMark('underline', 'blue')">下划线</button>
+      <button type="button" class="pop-color-dot dot-blue" title="蓝色下划线" onclick="app.restyleClickedMark('underline', 'blue')"></button>
+      <button type="button" class="pop-color-dot dot-green" title="绿色下划线" onclick="app.restyleClickedMark('underline', 'green')"></button>
+      <button type="button" class="pop-color-dot dot-red" title="红色下划线" onclick="app.restyleClickedMark('underline', 'red')"></button>
+    </div>
+    <span id="mark-pop-ul-sep" class="selection-pop-sep"></span>
+    <button id="mark-pop-note-btn" type="button" class="selection-pop-btn hidden" onclick="app.openMarkNoteBubble('single')">笔记</button>
+    <span id="mark-pop-note-sep" class="selection-pop-sep hidden"></span>
+    <button id="mark-pop-note-hl-btn" type="button" class="selection-pop-btn hidden" onclick="app.openMarkNoteBubble('highlight')">笔记（高亮）</button>
+    <span id="mark-pop-note-hl-sep" class="selection-pop-sep hidden"></span>
+    <button id="mark-pop-note-ul-btn" type="button" class="selection-pop-btn hidden" onclick="app.openMarkNoteBubble('underline')">笔记（下划线）</button>
+    <span id="mark-pop-note-ul-sep" class="selection-pop-sep hidden"></span>
+    <button type="button" class="mark-hover-del-btn" onclick="app.deleteClickedMark()">删除</button>
+  </div>
+
+  <!-- Floating Note Bubble Stack (1 card or 2 side-by-side cards for Highlight + Underline notes) -->
+  <div id="mark-note-bubble" class="mark-note-stack hidden"></div>
+
+  <!-- Floating Delete Popover for Re-clicked Active Study Tab -->
+  <div id="tab-delete-popover" class="mark-hover-popover hidden" onmousedown="event.preventDefault()">
+    <button type="button" class="mark-hover-del-btn" onclick="app.confirmDeleteStudyTab()">删除</button>
+  </div>
+
+  <!-- ==================== MODAL: GOOGLE DRIVE IMPORT ==================== -->
+  <div id="modal-gdrive-import" class="modal-mask hidden" style="z-index:1450;">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 id="gdrive-modal-title">从 Google Drive 导入</h3>
+        <button class="close-btn" onclick="app.closeModal('modal-gdrive-import')">&times;</button>
+      </div>
+      <div class="modal-content">
+        <div class="field" style="margin-bottom:8px;">
+          <label id="gdrive-modal-label">Google Drive 分享链接</label>
+          <textarea
+            id="input-gdrive-urls"
+            class="text-input"
+            rows="3"
+            oninput="app.resetGDriveFolderPicker()"
+            placeholder="粘贴 https://drive.google.com/file/d/... 或文件夹 / Docs / Slides 分享链接"
+          ></textarea>
+        </div>
+        <div class="drop-hint" style="margin-bottom:6px;">请先将文件或文件夹权限设为「知道链接的任何人可查看」；粘贴文件夹链接后会先列出文件供你勾选</div>
+        <div id="gdrive-folder-picker" class="gdrive-folder-picker hidden">
+          <div class="gdrive-picker-head">
+            <span id="gdrive-picker-status" class="drop-hint" style="margin:0;"></span>
+            <div id="gdrive-picker-bulk" style="display:flex;gap:8px;">
+              <button type="button" class="text-link" style="font-size:12px;" onclick="app.toggleAllGDriveFolderItems(true)">全选</button>
+              <button type="button" class="text-link" style="font-size:12px;" onclick="app.toggleAllGDriveFolderItems(false)">清空</button>
+            </div>
+          </div>
+          <div id="gdrive-folder-list" class="gdrive-folder-list"></div>
+        </div>
+        <div id="gdrive-progress-box" class="gdrive-folder-picker hidden">
+          <div class="gdrive-picker-head">
+            <span id="gdrive-progress-summary" class="drop-hint" style="margin:0;font-weight:500;color:var(--text-primary);"></span>
+          </div>
+          <div id="gdrive-progress-list" class="gdrive-folder-list"></div>
+          <div id="gdrive-failed-summary" class="gdrive-failed-box hidden"></div>
+        </div>
+        <div class="modal-actions">
+          <button id="btn-cancel-gdrive" class="btn-secondary" onclick="app.closeModal('modal-gdrive-import')">取消</button>
+          <button id="btn-retry-gdrive" class="btn-secondary hidden" onclick="app.retryFailedGDriveItems()">重试失败项</button>
+          <button id="btn-submit-gdrive" class="btn-primary" onclick="app.submitGDriveImport()">导入</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Floating Classroom Slide Selection Popover (exact Review Space styling + 翻译) -->
+  <div id="classroom-selection-popover" class="selection-ask-popover hidden" onmousedown="event.preventDefault()">
+    <button type="button" class="selection-pop-btn" onclick="app.translateClassroomSelection()">翻译</button>
+    <span class="selection-pop-sep"></span>
+    <button type="button" class="selection-pop-btn" onclick="app.startClassroomAiBranch(true)">自动解析</button>
+    <span class="selection-pop-sep"></span>
+    <button type="button" class="selection-pop-btn" onclick="app.startClassroomAiBranch(false)">定向提问</button>
+    <span class="selection-pop-sep"></span>
+    <div class="selection-color-group">
+      <button type="button" class="selection-pop-btn" onclick="app.applyClassroomMark('highlight', 'blue')">高亮</button>
+      <button type="button" class="pop-color-dot dot-blue" title="蓝色高亮" onclick="app.applyClassroomMark('highlight', 'blue')"></button>
+      <button type="button" class="pop-color-dot dot-green" title="绿色高亮" onclick="app.applyClassroomMark('highlight', 'green')"></button>
+      <button type="button" class="pop-color-dot dot-red" title="红色高亮" onclick="app.applyClassroomMark('highlight', 'red')"></button>
+    </div>
+    <span class="selection-pop-sep"></span>
+    <div class="selection-color-group">
+      <button type="button" class="selection-pop-btn" onclick="app.applyClassroomMark('underline', 'blue')">下划线</button>
+      <button type="button" class="pop-color-dot dot-blue" title="蓝色下划线" onclick="app.applyClassroomMark('underline', 'blue')"></button>
+      <button type="button" class="pop-color-dot dot-green" title="绿色下划线" onclick="app.applyClassroomMark('underline', 'green')"></button>
+      <button type="button" class="pop-color-dot dot-red" title="红色下划线" onclick="app.applyClassroomMark('underline', 'red')"></button>
+    </div>
+  </div>
+
+  <!-- Floating Click Popover for Classroom Slide Marks / Anchor Pins -->
+  <div id="classroom-mark-popover" class="mark-hover-popover hidden" onmousedown="event.preventDefault()">
+    <button id="btn-classroom-del-anchor" type="button" class="mark-hover-del-btn hidden" onclick="app.deleteClickedClassroomAnchor()">删除定位</button>
+    <button id="btn-classroom-del-mark" type="button" class="mark-hover-del-btn hidden" onclick="app.deleteClickedClassroomMark()">删除标注</button>
+  </div>
+
+  <!-- Floating Course Card Color Picker Popover -->
+  <div id="course-color-popover" class="course-color-popover hidden" onclick="event.stopPropagation()"></div>
+
+  <!-- ==================== GLOBAL BLOCKING LOADING OVERLAY ==================== -->
+  <div id="global-loading-overlay" class="global-loading-overlay hidden" aria-live="polite" aria-busy="true">
+    <div class="sp-loader-wrap">
+      <svg class="sp-loader-svg" viewBox="0 0 160 100" aria-label="Loading">
+        <path class="sp-w-path" pathLength="100" d="M 52 24 L 64 74 L 80 28 L 96 74 L 108 24" />
+        <line class="sp-bar-top" x1="42" y1="38" x2="118" y2="38" />
+        <line class="sp-bar-bottom" x1="47" y1="54" x2="113" y2="54" />
+      </svg>
+      <div id="global-loading-label" class="global-loading-label">Processing...</div>
+    </div>
+  </div>
+
+  <div id="toast-box" class="toast-box"></div>
+  <script src="/i18n.js?v=20261216sp1"></script>
+  <script src="/app.js?v=20261216sp1"></script>
+</body>
+</html>
